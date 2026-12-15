@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Build ${ matrix.name }}
+    name: Build ${{ matrix.name }}
     strategy:
       fail-fast: false
       matrix:
@@ -30,7 +30,7 @@ jobs:
               src-tauri/target/release/alocom_client.exe
               src-tauri/target/release/bundle/nsis/*.exe
 
-    runs-on: ${ matrix.os }}
+    runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -73,12 +73,12 @@ jobs:
         run: npm run tauri -- icon app-icon.svg
 
       - name: Build Tauri bundles
-        run: npm run tauri -- build --bundles ${ matrix.bundles }}
+        run: npm run tauri -- build --bundles ${{ matrix.bundles }}
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: alocom-client-${ matrix.name }}
-          path: ${ matrix.artifact-path }}
+          name: alocom-client-${{ matrix.name }}
+          path: ${{ matrix.artifact-path }}
           if-no-files-found: error
           compression-level: 6
