@@ -9,15 +9,18 @@ A compact desktop wrapper for opening an online classroom in a dedicated native 
 - The classroom view remains a separate native window so the control panel can stay available.
 - HTML audio/video volume and mute controls using a document-start script and a MutationObserver.
 - Optional always-on-top behavior. It does not steal keyboard focus from other applications or falsify document focus.
+- An explicit microphone opt-in. Camera permission is denied by this build.
 - Runtime platform reporting from the actual compile target (Windows/WebView2 or Linux/WebKitGTK); no OS spoofing or synthetic device identity.
 - A session reset command that clears WebView browsing data and closes the classroom window.
-- No application telemetry.
+- No application telemetry and no remotely loaded UI fonts.
 
 ## Important platform behavior
 
 The application does not force document.hasFocus() or impersonate foreground activity. Operating systems own foreground focus. When the class window is in the background, normal media playback can continue, subject to the website, WebView engine, and operating-system power policies. Always-on-top can keep the class window visible, but does not make it the keyboard-focused window.
 
 The audio slider controls HTMLMediaElement audio/video elements. Sites that route audio through Web Audio, protected media paths, or their own audio mixer may need site-specific handling. This first build does not claim to control every possible audio output path or the OS-wide per-process mixer.
+
+Enable microphone access in the control panel before opening or reloading the class if you need to speak. The app only grants microphone permission after this explicit opt-in; camera access is denied. Operating-system privacy settings may still block microphone access.
 
 Session reset calls Tauri WebView's clear-all-browsing-data API, covering cookies, local storage, session storage, IndexedDB, HTTP cache and service workers. It then closes the classroom window. Clearing local browser data does not revoke a server-side session or invalidate a link token on the service.
 

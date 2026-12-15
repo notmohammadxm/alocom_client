@@ -10,6 +10,7 @@ const volume = $("volume");
 const volumeValue = $("volume-value");
 const mute = $("mute");
 const alwaysOnTop = $("always-on-top");
+const allowMic = $("allow-mic");
 const clearButton = $("clear-session");
 
 function setStatus(message, kind = "neutral") {
@@ -73,6 +74,21 @@ async function updateAlwaysOnTop() {
   }
 }
 
+async function updateMicrophoneAccess() {
+  localStorage.setItem("allowMicrophone", String(allowMic.checked));
+  try {
+    await invoke("set_microphone_access", { enabled: allowMic.checked });
+    setStatus(
+      allowMic.checked
+        ? "اجازه میکروفون فعال شد؛ در صورت نیاز کلاس را دوباره بارگذاری کنید."
+        : "اجازه میکروفون غیرفعال شد.",
+      "success"
+    );
+  } catch (error) {
+    setStatus("تنظیم دسترسی میکروفون اعمال نشد: " + String(error), "error");
+  }
+}
+
 async function clearSession() {
   const confirmed = window.confirm("همه داده‌های ذخیره‌شده WebView پاک و پنجره کلاس بسته شود؟");
   if (!confirmed) return;
@@ -91,6 +107,7 @@ async function clearSession() {
 
 async function loadRuntimeInfo() {
   try {
+    await invoke("set_microphone_access", { enabled: allowMic.checked });
     const info = await invoke("get_runtime_info");
     $("runtime-os").textContent = info.os;
     $("runtime-arch").textContent = info.arch;
@@ -107,9 +124,11 @@ urlInput.addEventListener("keydown", (event) => {
 volume.addEventListener("input", applyAudio);
 mute.addEventListener("change", applyAudio);
 alwaysOnTop.addEventListener("change", updateAlwaysOnTop);
+allowMic.addEventListener("change", updateMicrophoneAccess);
 clearButton.addEventListener("click", clearSession);
 
 const savedUrl = localStorage.getItem("lastClassUrl");
 if (savedUrl) urlInput.value = savedUrl;
 alwaysOnTop.checked = localStorage.getItem("alwaysOnTop") === "true";
+allowMic.checked = localStorage.getItem("allowMicrophone") === "true";
 loadRuntimeInfo();

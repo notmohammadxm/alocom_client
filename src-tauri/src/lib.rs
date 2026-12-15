@@ -1,11 +1,18 @@
 use serde::Serialize;
-use std::sync::Mutex;
-use tauri::{webview::WebviewWindowBuilder, AppHandle, Manager, State, WebviewUrl};
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc, Mutex,
+};
+use tauri::{
+    webview::{PermissionKind, PermissionResponse, WebviewWindowBuilder},
+    AppHandle, Manager, State, WebviewUrl,
+};
 use url::Url;
 
 #[derive(Default)]
 struct AppState {
     last_url: Mutex<Option<String>>,
+    microphone_enabled: Arc<AtomicBool>,
 }
 
 #[derive(Serialize)]
@@ -31,6 +38,12 @@ fn get_runtime_info() -> RuntimeInfo {
 }
 
 #[tauri::command]
+fn set_microphone_access(state: State<'_, AppState>, enabled: bool) -> Result<(), String> {
+    state.microphone_enabled.store(enabled, Ordering::Relaxed);
+    Ok(())
+}
+
+#[tauri::command]
 async fn open_class_window(
     app: AppHandle,
     state: State<'_, AppState>,
@@ -51,6 +64,7 @@ async fn open_class_window(
         window.set_always_on_top(always_on_top).map_err(|e| e.to_string())?;
         window.show().map_err(|e| e.to_string())?;
     } else {
+        let microphone_enabled = state.microphone_enabled.clone();
         WebviewWindowBuilder::new(&app, "class", WebviewUrl::External(parsed))
             .title("alocom_client — کلاس")
             .inner_size(1280.0, 820.0)
@@ -60,6 +74,13 @@ async fn open_class_window(
             .initialization_script(include_str!("class_init.js"))
             .on_navigation(|target| {
                 target.scheme() == "https" || target.scheme() == "http"
+            })
+            .on_permission_request(move |_, kind| match kind {
+                PermissionKind::Microphone if microphone_enabled.load(Ordering::Relaxed) => {
+                    PermissionResponse::Allow
+                }
+                PermissionKind::Microphone | PermissionKind::Camera => PermissionResponse::Deny,
+                _ => PermissionResponse::Default,
             })
             .build()
             .map_err(|e| format!("ساخت پنجره کلاس ناموفق بود: {e}"))?;
@@ -113,6 +134,7 @@ pub fn run() {
         .manage(AppState::default())
         .invoke_handler(tauri::generate_handler![
             get_runtime_info,
+            set_microphone_access,
             open_class_window,
             set_class_audio,
             set_always_on_top,
