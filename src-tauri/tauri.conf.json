@@ -29,6 +29,13 @@
   "bundle": {
     "active": true,
     "category": "Education",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
     "shortDescription": "Lightweight classroom WebView client",
     "longDescription": "A lightweight desktop client for opening online classrooms in a dedicated native WebView."
   }
