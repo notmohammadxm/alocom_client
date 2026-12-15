@@ -4,6 +4,21 @@
   let volume = 1;
   let muted = false;
 
+  // Keep the WebView document alive in background where Web Locks are supported.
+  // This does not fake document.hasFocus(), visibilityState, focus, or blur events.
+  let releaseKeepAlive;
+  const keepAliveGate = new Promise((resolve) => {
+    releaseKeepAlive = resolve;
+  });
+  if (navigator.locks && typeof navigator.locks.request === "function") {
+    navigator.locks
+      .request("alocom-client-background-keepalive", { mode: "exclusive" }, () => keepAliveGate)
+      .catch(() => {});
+  }
+  window.addEventListener("pagehide", () => {
+    if (releaseKeepAlive) releaseKeepAlive();
+  }, { once: true });
+
   const applyTo = (element) => {
     if (!(element instanceof HTMLMediaElement)) return;
     try {

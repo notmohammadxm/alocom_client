@@ -4,6 +4,7 @@ import "./styles.css";
 const $ = (id) => document.getElementById(id);
 const urlInput = $("class-url");
 const openButton = $("open-class");
+const returnButton = $("return-class");
 const status = $("status");
 const dot = $("connection-dot");
 const volume = $("volume");
@@ -12,6 +13,9 @@ const mute = $("mute");
 const alwaysOnTop = $("always-on-top");
 const allowMic = $("allow-mic");
 const clearButton = $("clear-session");
+const downloadLimit = $("download-limit");
+const uploadLimit = $("upload-limit");
+const latencyLimit = $("latency-limit");
 
 function setStatus(message, kind = "neutral") {
   status.textContent = message;
@@ -28,6 +32,29 @@ function validClassUrl(value) {
   }
 }
 
+function syncNetworkLabels() {
+  const formatRate = (value) => Number(value) === 0 ? "نامحدود" : Number(value).toLocaleString("fa-IR") + " Kbps";
+  $("download-value").textContent = formatRate(downloadLimit.value);
+  $("upload-value").textContent = formatRate(uploadLimit.value);
+  $("latency-value").textContent = Number(latencyLimit.value).toLocaleString("fa-IR") + " ms";
+}
+
+async function applyNetworkLimits() {
+  syncNetworkLabels();
+  const values = {
+    downloadKbps: Number(downloadLimit.value),
+    uploadKbps: Number(uploadLimit.value),
+    latencyMs: Number(latencyLimit.value)
+  };
+  try {
+    await invoke("set_network_limits", values);
+    localStorage.setItem("networkLimits", JSON.stringify(values));
+    setStatus("محدودیت TCP اعمال شد. ترافیک UDP/WebRTC ممکن است محدود نشود.", "success");
+  } catch (error) {
+    setStatus("اعمال محدودیت شبکه ناموفق بود: " + String(error), "error");
+  }
+}
+
 async function openClass() {
   const value = urlInput.value.trim();
   if (!validClassUrl(value)) {
@@ -39,17 +66,26 @@ async function openClass() {
   openButton.disabled = true;
   setStatus("در حال باز کردن پنجره کلاس…", "busy");
   try {
+    await applyNetworkLimits();
     await invoke("open_class_window", {
       url: value,
       alwaysOnTop: alwaysOnTop.checked
     });
     localStorage.setItem("lastClassUrl", value);
-    setStatus("پنجره کلاس باز شد. برای شنیدن صدا می‌توانید به برنامه دیگری بروید.", "success");
+    setStatus("پنجره کلاس باز شد. صدا می‌تواند هنگام جابه‌جایی ادامه یابد؛ برای چت به پنجره کلاس برگردید.", "success");
     window.setTimeout(applyAudio, 900);
   } catch (error) {
     setStatus("خطا در باز کردن کلاس: " + String(error), "error");
   } finally {
     openButton.disabled = false;
+  }
+}
+
+async function showClassWindow() {
+  try {
+    await invoke("show_class_window");
+  } catch (error) {
+    setStatus(String(error), "error");
   }
 }
 
@@ -118,6 +154,7 @@ async function loadRuntimeInfo() {
 }
 
 openButton.addEventListener("click", openClass);
+returnButton.addEventListener("click", showClassWindow);
 urlInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") openClass();
 });
@@ -126,9 +163,28 @@ mute.addEventListener("change", applyAudio);
 alwaysOnTop.addEventListener("change", updateAlwaysOnTop);
 allowMic.addEventListener("change", updateMicrophoneAccess);
 clearButton.addEventListener("click", clearSession);
+$("apply-network").addEventListener("click", applyNetworkLimits);
+
+for (const input of [downloadLimit, uploadLimit, latencyLimit]) {
+  input.addEventListener("input", syncNetworkLabels);
+}
 
 const savedUrl = localStorage.getItem("lastClassUrl");
 if (savedUrl) urlInput.value = savedUrl;
 alwaysOnTop.checked = localStorage.getItem("alwaysOnTop") === "true";
 allowMic.checked = localStorage.getItem("allowMicrophone") === "true";
+
+try {
+  const savedNetwork = JSON.parse(localStorage.getItem("networkLimits") || "null");
+  if (savedNetwork) {
+    downloadLimit.value = String(savedNetwork.downloadKbps ?? 0);
+    uploadLimit.value = String(savedNetwork.uploadKbps ?? 0);
+    latencyLimit.value = String(savedNetwork.latencyMs ?? 0);
+  }
+} catch {
+  // Ignore malformed local settings and keep safe unlimited defaults.
+}
+
+syncNetworkLabels();
 loadRuntimeInfo();
+applyNetworkLimits();

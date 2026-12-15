@@ -14,7 +14,7 @@
           <h1>alocom_client</h1>
           <p>کلاینت سبک کلاس آنلاین</p>
         </div>
-        <span class="version">v0.1.0</span>
+        <span class="version">v0.2.0</span>
       </header>
 
       <main>
@@ -30,6 +30,9 @@
           <div class="url-row">
             <input id="class-url" type="url" placeholder="https://..." autocomplete="url" spellcheck="false" />
             <button id="open-class" class="button button-primary">باز کردن</button>
+          </div>
+          <div class="class-actions">
+            <button id="return-class" class="button button-secondary">رفتن به پنجره کلاس و چت</button>
           </div>
           <p id="status" class="status" role="status">برای شروع، لینک کلاس را وارد کنید.</p>
         </section>
@@ -54,7 +57,7 @@
             </span>
             <input id="mute" type="checkbox" />
           </label>
-          <p class="hint">این کنترل روی عناصر audio/video صفحه اعمال می‌شود. صدای Web Audio یا میکسر سراسری سیستم‌عامل ممکن است نیازمند کنترل جداگانه باشد.</p>
+          <p class="hint">برای چت‌کردن، دکمه «رفتن به پنجره کلاس و چت» را بزنید؛ صدا با تغییر فوکوس واقعی پنجره قطع نمی‌شود، مگر اینکه خود سایت آن را متوقف کند.</p>
         </section>
 
         <section class="panel">
@@ -67,37 +70,71 @@
           <label class="toggle-row" for="always-on-top">
             <span>
               <strong>همیشه روی پنجره‌ها</strong>
-              <small>پنجره کلاس روی پنجره‌های دیگر باقی می‌ماند؛ فوکوس صفحه را جعل نمی‌کند.</small>
+              <small>پنجره کلاس روی پنجره‌های دیگر باقی می‌ماند؛ فوکوس صفحه جعل نمی‌شود.</small>
             </span>
             <input id="always-on-top" type="checkbox" />
           </label>
           <label class="toggle-row" for="allow-mic">
             <span>
               <strong>اجازه استفاده از میکروفون</strong>
-              <small>برای صحبت با معلم؛ بهتر است پیش از بازکردن کلاس فعال شود. دوربین در این نسخه مجاز نیست.</small>
+              <small>برای صحبت با معلم؛ دوربین در این نسخه مجاز نیست.</small>
             </span>
             <input id="allow-mic" type="checkbox" />
           </label>
           <div class="notice">
-            <strong>پخش هنگام جابه‌جایی برنامه‌ها</strong>
-            <span>WebView بسته یا متوقف نمی‌شود؛ پخش عادی رسانه می‌تواند در پس‌زمینه ادامه یابد. رفتار نهایی به سیاست خود سایت و موتور WebView وابسته است.</span>
+            <strong>Keep Alive پس‌زمینه</strong>
+            <span>برنامه از Web Lock برای کاهش احتمال تعلیق صفحه استفاده می‌کند. این کار فوکوس جعلی نمی‌سازد و تضمین نمی‌کند سایتی که صدا را هنگام blur قطع می‌کند، همچنان صدا بدهد.</span>
           </div>
         </section>
 
         <section class="panel">
           <div class="section-heading">
             <div>
-              <span class="eyebrow">PRIVACY</span>
-              <h2>اطلاعات محیط اجرا</h2>
+              <span class="eyebrow">NETWORK</span>
+              <h2>محدودسازی شبکه کلاس</h2>
             </div>
-            <span class="pill pill-green">واقعی</span>
+            <span class="pill pill-green">TCP Proxy</span>
+          </div>
+          <div class="network-control">
+            <div class="control-line">
+              <label for="download-limit">Download</label>
+              <strong id="download-value">نامحدود</strong>
+            </div>
+            <input id="download-limit" class="range" type="range" min="0" max="20000" step="64" value="0" />
+            <div class="control-line">
+              <label for="upload-limit">Upload</label>
+              <strong id="upload-value">نامحدود</strong>
+            </div>
+            <input id="upload-limit" class="range" type="range" min="0" max="10000" step="32" value="0" />
+            <div class="control-line">
+              <label for="latency-limit">Latency</label>
+              <strong id="latency-value">۰ ms</strong>
+            </div>
+            <input id="latency-limit" class="range" type="range" min="0" max="2000" step="10" value="0" />
+            <div class="control-line">
+              <label for="packet-loss">Packet Loss</label>
+              <strong>نیازمند درایور سیستم‌عامل</strong>
+            </div>
+            <input id="packet-loss" class="range" type="range" min="0" max="30" step="1" value="0" disabled />
+            <button id="apply-network" class="button button-secondary button-full">اعمال محدودیت شبکه</button>
+          </div>
+          <p class="hint">Download/Upload/Latency روی ترافیک TCP عبوری از HTTP/HTTPS proxy اعمال می‌شود. UDP و WebRTC ممکن است از پراکسی عبور نکنند. Packet Loss واقعی در این نسخه فعال نیست؛ شبیه‌سازی آن به ابزار سطح سیستم‌عامل نیاز دارد.</p>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">PRIVACY & RUNTIME</span>
+              <h2>اطلاعات واقعی محیط اجرا</h2>
+            </div>
+            <span class="pill pill-green">بدون جعل</span>
           </div>
           <div class="runtime-grid">
             <div><small>سیستم‌عامل میزبان</small><strong id="runtime-os">در حال تشخیص…</strong></div>
             <div><small>معماری</small><strong id="runtime-arch">—</strong></div>
             <div><small>موتور وب</small><strong id="runtime-webview">—</strong></div>
           </div>
-          <p class="hint">شناسه یا مشخصات جعلی تولید نمی‌شود. WebView از محیط واقعی سیستم‌عامل استفاده می‌کند و برنامه Telemetry اختصاصی ارسال نمی‌کند.</p>
+          <p class="hint">در ویندوز، Tauri از WebView2 مبتنی بر Chromium با هویت مرورگر Edge استفاده می‌کند؛ در لینوکس از WebKitGTK. این برنامه سیستم‌عامل یا مرورگر دیگری را جعل نمی‌کند.</p>
         </section>
 
         <section class="panel danger-panel">
@@ -109,17 +146,6 @@
           </div>
           <p class="hint">کوکی‌ها، LocalStorage، SessionStorage، IndexedDB، کش HTTP و Service Worker داده‌های WebView پاک می‌شوند و پنجره کلاس بسته می‌شود.</p>
           <button id="clear-session" class="button button-danger">ریست و پاک‌سازی نشست</button>
-        </section>
-
-        <section class="panel muted-panel">
-          <div class="section-heading">
-            <div>
-              <span class="eyebrow">NETWORK</span>
-              <h2>محدودسازی شبکه</h2>
-            </div>
-            <span class="pill">در نسخه بعدی</span>
-          </div>
-          <p class="hint">محدودسازی واقعی Download، Upload، Latency و Packet Loss به کنترل شبکه سطح سیستم‌عامل نیاز دارد. این نسخه برای جلوگیری از نمایش کنترل‌های غیرعملیاتی، این قابلیت را فعال یا شبیه‌سازی نمی‌کند.</p>
         </section>
       </main>
 
