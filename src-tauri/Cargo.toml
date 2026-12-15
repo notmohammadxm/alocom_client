@@ -1,0 +1,18 @@
+[package]
+name = "alocom_client"
+version = "0.1.0"
+description = "Lightweight classroom WebView client"
+authors = ["notmohammadxm"]
+edition = "2021"
+
+[lib]
+name = "alocom_client_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+url = "2"

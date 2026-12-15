@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101522" />
+    <title>alocom_client</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand-mark">A</div>
+        <div>
+          <h1>alocom_client</h1>
+          <p>کلاینت سبک کلاس آنلاین</p>
+        </div>
+        <span class="version">v0.1.0</span>
+      </header>
+
+      <main>
+        <section class="panel primary-panel">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">CLASSROOM</span>
+              <h2>ورود به کلاس</h2>
+            </div>
+            <span class="dot" id="connection-dot"></span>
+          </div>
+          <label for="class-url">لینک کلاس</label>
+          <div class="url-row">
+            <input id="class-url" type="url" placeholder="https://..." autocomplete="url" spellcheck="false" />
+            <button id="open-class" class="button button-primary">باز کردن</button>
+          </div>
+          <p id="status" class="status" role="status">برای شروع، لینک کلاس را وارد کنید.</p>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">AUDIO</span>
+              <h2>صدای کلاس</h2>
+            </div>
+            <span class="pill">کنترل WebView</span>
+          </div>
+          <div class="control-line">
+            <label for="volume">بلندی صدای صفحه</label>
+            <strong id="volume-value">100٪</strong>
+          </div>
+          <input id="volume" class="range" type="range" min="0" max="100" value="100" />
+          <label class="toggle-row" for="mute">
+            <span>
+              <strong>بی‌صدا کردن کلاس</strong>
+              <small>صدای رسانه‌های HTML صفحه را قطع می‌کند.</small>
+            </span>
+            <input id="mute" type="checkbox" />
+          </label>
+          <p class="hint">این کنترل روی عناصر audio/video صفحه اعمال می‌شود. صدای Web Audio یا میکسر سراسری سیستم‌عامل ممکن است نیازمند کنترل جداگانه باشد.</p>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">WINDOW</span>
+              <h2>رفتار پنجره و صدا</h2>
+            </div>
+          </div>
+          <label class="toggle-row" for="always-on-top">
+            <span>
+              <strong>همیشه روی پنجره‌ها</strong>
+              <small>پنجره کلاس روی پنجره‌های دیگر باقی می‌ماند؛ فوکوس صفحه را جعل نمی‌کند.</small>
+            </span>
+            <input id="always-on-top" type="checkbox" />
+          </label>
+          <div class="notice">
+            <strong>پخش هنگام جابه‌جایی برنامه‌ها</strong>
+            <span>WebView بسته یا متوقف نمی‌شود؛ پخش عادی رسانه می‌تواند در پس‌زمینه ادامه یابد. رفتار نهایی به سیاست خود سایت و موتور WebView وابسته است.</span>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">PRIVACY</span>
+              <h2>اطلاعات محیط اجرا</h2>
+            </div>
+            <span class="pill pill-green">واقعی</span>
+          </div>
+          <div class="runtime-grid">
+            <div><small>سیستم‌عامل میزبان</small><strong id="runtime-os">در حال تشخیص…</strong></div>
+            <div><small>معماری</small><strong id="runtime-arch">—</strong></div>
+            <div><small>موتور وب</small><strong id="runtime-webview">—</strong></div>
+          </div>
+          <p class="hint">شناسه یا مشخصات جعلی تولید نمی‌شود. WebView از محیط واقعی سیستم‌عامل استفاده می‌کند و برنامه Telemetry اختصاصی ارسال نمی‌کند.</p>
+        </section>
+
+        <section class="panel danger-panel">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">SESSION</span>
+              <h2>پاک‌سازی نشست کلاس</h2>
+            </div>
+          </div>
+          <p class="hint">کوکی‌ها، LocalStorage، SessionStorage، IndexedDB، کش HTTP و Service Worker داده‌های WebView پاک می‌شوند و پنجره کلاس بسته می‌شود.</p>
+          <button id="clear-session" class="button button-danger">ریست و پاک‌سازی نشست</button>
+        </section>
+
+        <section class="panel muted-panel">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">NETWORK</span>
+              <h2>محدودسازی شبکه</h2>
+            </div>
+            <span class="pill">در نسخه بعدی</span>
+          </div>
+          <p class="hint">محدودسازی واقعی Download، Upload، Latency و Packet Loss به کنترل شبکه سطح سیستم‌عامل نیاز دارد. این نسخه برای جلوگیری از نمایش کنترل‌های غیرعملیاتی، این قابلیت را فعال یا شبیه‌سازی نمی‌کند.</p>
+        </section>
+      </main>
+
+      <footer>alocom_client · Tauri 2 · WebView بومی</footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
